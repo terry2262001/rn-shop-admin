@@ -24,31 +24,37 @@ import {
 } from '@/components/ui/dropdown-menu';
 
 import { TableCell, TableRow } from '@/components/ui/table';
-import { CreateCategorySchema } from '@/app/admin/categories/create-category.schema';
+import { CreateCategorySchema, UpdateCategorySchema } from '@/app/admin/categories/create-category.schema';
 import { CategoryWithProducts } from '@/app/admin/categories/categories.types';
+import { init } from 'next/dist/compiled/webpack/webpack';
 
 export const CategoryTableRow = ({
   category,
   setCurrentCategory,
   setIsCreateCategoryModalOpen,
+  deleteCategoryHandler
 }: {
   category: CategoryWithProducts;
   setCurrentCategory: (category: CreateCategorySchema | null) => void;
   setIsCreateCategoryModalOpen: (isOpen: boolean) => void;
+  deleteCategoryHandler: (id: number) => Promise<void>;
 }) => {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
-  const handleEditClick = (category: CreateCategorySchema) => {
+  const handleEditClick = (category: UpdateCategorySchema) => {
     setCurrentCategory({
       name: category.name,
       // @ts-ignore
       image: new File([], ''),
+      intent: 'update',
+      slug: category.slug,
     });
     setIsCreateCategoryModalOpen(true);
   };
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     console.log(`Deleting category with ID: ${category.id}`);
+    await deleteCategoryHandler(category.id);
     setIsDeleteDialogOpen(false);
   };
 
@@ -123,7 +129,10 @@ export const CategoryTableRow = ({
             </DropdownMenuTrigger>
             <DropdownMenuContent align='end' className='w-[160px]'>
               <DropdownMenuLabel>Actions</DropdownMenuLabel>
-              <DropdownMenuItem onClick={() => handleEditClick(category)}>
+              <DropdownMenuItem onClick={() => handleEditClick({
+                ...category,
+                intent: 'update'
+              })}>
                 Edit
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => setIsDeleteDialogOpen(true)}>

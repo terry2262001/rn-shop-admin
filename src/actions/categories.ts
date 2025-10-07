@@ -1,8 +1,9 @@
 'use server';
-import { CreateCategorySchemaServer } from './../app/admin/categories/create-category.schema';
+import { CreateCategorySchemaServer, UpdateCategorySchema } from './../app/admin/categories/create-category.schema';
 import { CategoriesWithProductsResponse } from '@/app/admin/categories/categories.types';
 import { createClient } from '@/supabase/server';
 import slugify from 'slugify';
+import { sl } from 'zod/v4/locales';
 
 
 export const getCategoriesWithProducts = async (): Promise<CategoriesWithProductsResponse> => {
@@ -56,3 +57,26 @@ export const createCategory = async ({
   if (error)  throw new Error(`Error creating category: ${error.message}`);
   return data;
 };
+
+export const updateCategory = async ({
+  imageUrl,
+  name,
+  slug,
+}: UpdateCategorySchema) => {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("category")
+    .update({
+      imageUrl,
+      name,
+    })
+    .match({ slug });
+  if (error) throw new Error(`Error updating category: ${error.message}`);
+  return data;
+};
+
+export const deleteCategory = async (id: number) => {
+  const supabase = await createClient();
+  const { error } = await supabase.from("category").delete().match({ id });
+  if (error) throw new Error(`Error deleting category: ${error.message}`);
+}

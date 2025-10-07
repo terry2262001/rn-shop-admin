@@ -36,10 +36,11 @@ import {
 } from '@/app/admin/categories/create-category.schema';
 import { CategoriesWithProductsResponse } from '@/app/admin/categories/categories.types';
 import { CategoryForm } from './category-form';
-import { imageUploadHandler } from '@/actions/categories';
+import { deleteCategory, imageUploadHandler, updateCategory } from '@/actions/categories';
 import { createCategory } from '@/actions/categories';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
+import { ca } from 'zod/v4/locales';
 
 type Props = {
   categories: CategoriesWithProductsResponse;
@@ -56,21 +57,48 @@ const CategoriesPageComponent: FC<Props> = ({ categories}) => {
     const router = useRouter();
     const submitCategoryHandler: SubmitHandler<CreateCategorySchema>
     = async data => {
+      const {image, name, intent = 'create'} = data;
+      const handleImageUpLoad = async () => {
         const uniqueId = uuid();
         const filename = `category/category-${uniqueId}`;
         const file = new File([data.image?.[0]], filename)
         const formData = new FormData();
         formData.append('file', file);
-
-        //Upload image to supabase storage
-        const imageUrl = await imageUploadHandler(formData);
+        return imageUploadHandler(formData);
+      }
+  //Upload image to supabase storage
+      switch (intent) {
+        case "create":
+          const imageUrl = await handleImageUpLoad();
         if (imageUrl) {
-            await createCategory({imageUrl, name: data.name})
+            await createCategory({imageUrl, name: name})
             form.reset();
             router.refresh();
             setIsCreateCategoryModalOpen(false);
             toast.success('Category created successfully');
         }
+          break;
+        case "update":
+          if(image && currentCategory?.slug) {
+            const imageUrl = await handleImageUpLoad();
+            if (imageUrl) {
+                await updateCategory({imageUrl, name: name, slug: currentCategory.slug, intent: 'update'})
+                form.reset();
+                router.refresh();
+                setIsCreateCategoryModalOpen(false);
+                toast.success('Category updated successfully');
+            }
+          }
+          break;
+        default:
+          console.log('Invalid intent');
+          break;
+      }
+    }
+    const deleteCategoryHandler = async (id: number) => {
+      await deleteCategory(id);
+      router.refresh();
+      toast.success('Category deleted successfully');
     }
 
     return (
@@ -137,6 +165,7 @@ const CategoriesPageComponent: FC<Props> = ({ categories}) => {
                     category={category}
                     setCurrentCategory={setCurrentCategory}
                     setIsCreateCategoryModalOpen={setIsCreateCategoryModalOpen}
+                    deleteCategoryHandler={deleteCategoryHandler}
                   />
                 ))}
               </TableBody>
