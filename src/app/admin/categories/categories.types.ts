@@ -1,43 +1,19 @@
-export type Product = {
-    category: number;
-    create_at: string;
-    hero_image: string;
+import { ProductWithCategory } from "@/app/admin/products/products.types";
+export type Category = {
+    created_at: string;
     id: number;
-    image_url: string[];
-    max_quantity: number;
-    price: number | null;
+    imageUrl: string;
+    name: string;
     slug: string;
-    title: string;
-};
+}
 
 export type CategoryWithProducts = {
     created_at: string;
     id: number;
     imageUrl: string;
     name: string;
-    products: Product[];
+    products: ProductWithCategory[];
     slug: string;
 };
 
 export type CategoriesWithProductsResponse = CategoryWithProducts[];
-
-// export type Product = {
-//     id: number;
-//     title: string;
-//     slug: string;
-//     imageUrl: string[];
-//     price: number;
-//     category: number;
-//     maxQuantity: number;
-// };
-
-// export type CategoryWithProducts = {
-//     created_at: string;
-//     id: number;
-//     imageUrl: string;
-//     name: string;
-//     products: Product[];
-//     slug: string;
-// };
-
-// export type CategoriesWithProductsResponse = CategoryWithProducts[];

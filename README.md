@@ -35,4 +35,4 @@ The easiest way to deploy your Next.js app is to use the [Vercel Platform](https
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
 #Gen schema
-supabase gen types typescript --project-id=nmvpuljfxxeskkqfbhjl >  src/supabase/types.ts
+supabase gen types typescript --project-id=nmvpuljfxxeskkqfbhjl --schema public >  src/supabase/types.ts
